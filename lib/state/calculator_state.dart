@@ -1,14 +1,36 @@
 import 'dart:math' as math;
 
+enum ArithmeticOperation {
+  add('+'),
+  subtract('−'),
+  multiply('×'),
+  divide('÷');
+
+  const ArithmeticOperation(this.symbol);
+
+  final String symbol;
+}
+
 class CalculatorState {
+  static final _operationsBySymbol = {
+    for (final operation in ArithmeticOperation.values)
+      operation.symbol: operation,
+  };
+
   String display = '0';
   String expression = '';
 
   double? first;
-  String? op;
+  ArithmeticOperation? op;
   bool newNumber = false;
 
   void press(String button) {
+    final operation = _operationsBySymbol[button];
+    if (operation != null) {
+      setOperation(operation);
+      return;
+    }
+
     switch (button) {
       case 'C':
         clear();
@@ -21,12 +43,6 @@ class CalculatorState {
         break;
       case '=':
         equals();
-        break;
-      case '+':
-      case '−':
-      case '×':
-      case '÷':
-        setOperation(button);
         break;
       case 'cos':
         cosinus();
@@ -98,7 +114,7 @@ class CalculatorState {
     newNumber = true;
   }
 
-  void setOperation(String operation) {
+  void setOperation(ArithmeticOperation operation) {
     if (display == 'Ошибка') return;
 
     if (first != null && op != null && !newNumber) {
@@ -114,41 +130,36 @@ class CalculatorState {
 
     first = double.parse(display);
     op = operation;
-    expression = '$display $operation';
+    expression = '$display ${operation.symbol}';
     newNumber = true;
   }
 
   void equals() {
-    if (first == null || op == null) return;
+    final operation = op;
+    if (first == null || operation == null) return;
 
     final second = double.parse(display);
-    final result = calculate(first!, second, op!);
+    final result = calculate(first!, second, operation);
 
     if (result == null) {
       showError();
       return;
     }
 
-    expression = '${format(first!)} $op ${format(second)} =';
+    expression = '${format(first!)} ${operation.symbol} ${format(second)} =';
     display = format(result);
     first = null;
     op = null;
     newNumber = true;
   }
 
-  double? calculate(double a, double b, String operation) {
-    switch (operation) {
-      case '+':
-        return a + b;
-      case '−':
-        return a - b;
-      case '×':
-        return a * b;
-      case '÷':
-        return b == 0 ? null : a / b;
-      default:
-        return null;
-    }
+  double? calculate(double a, double b, ArithmeticOperation operation) {
+    return switch (operation) {
+      ArithmeticOperation.add => a + b,
+      ArithmeticOperation.subtract => a - b,
+      ArithmeticOperation.multiply => a * b,
+      ArithmeticOperation.divide => b == 0 ? null : a / b,
+    };
   }
 
   String format(double number) {
@@ -172,9 +183,7 @@ class CalculatorState {
   void changeSign() {
     if (display == '0' || display == 'Ошибка') return;
 
-    display = display.startsWith('-')
-        ? display.substring(1)
-        : '-$display';
+    display = display.startsWith('-') ? display.substring(1) : '-$display';
   }
 
   void backspace() {
