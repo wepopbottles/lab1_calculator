@@ -17,7 +17,10 @@ class CalculatorState {
       operation.symbol: operation,
   };
 
-  String display = '0';
+  String _displayValue = '0';
+  bool _hasError = false;
+
+  String get display => _hasError ? 'Ошибка' : _displayValue;
   String expression = '';
 
   double? first;
@@ -60,20 +63,20 @@ class CalculatorState {
   }
 
   void addDigit(String digit) {
-    if (display == 'Ошибка') clear();
+    if (_hasError) clear();
 
     if (newNumber) {
-      display = digit == '.' ? '0.' : digit;
+      _displayValue = digit == '.' ? '0.' : digit;
       newNumber = false;
       return;
     }
 
     if (digit == '.') {
-      if (!display.contains('.')) display += '.';
+      if (!_displayValue.contains('.')) _displayValue += '.';
       return;
     }
 
-    display = display == '0' ? digit : display + digit;
+    _displayValue = _displayValue == '0' ? digit : _displayValue + digit;
   }
 
   void cosinus() => calculateTrig('cos', math.cos);
@@ -81,24 +84,24 @@ class CalculatorState {
   void sinus() => calculateTrig('sin', math.sin);
 
   void calculateTrig(String name, double Function(double) calculate) {
-    if (display == 'Ошибка') return;
+    if (_hasError) return;
 
-    final degrees = double.parse(display);
+    final degrees = double.parse(_displayValue);
     final radians = degrees * math.pi / 180;
     final result = calculate(radians);
 
-    expression = '$name($display°)';
-    display = format(result);
+    expression = '$name($_displayValue°)';
+    _displayValue = format(result);
     newNumber = true;
   }
 
   void factorial() {
-    if (display == 'Ошибка') return;
+    if (_hasError) return;
 
-    final number = double.parse(display);
+    final number = double.parse(_displayValue);
 
     if (number < 0 || number != number.truncateToDouble()) {
-      display = 'Ошибка';
+      _hasError = true;
       expression = 'Факториал только для целых чисел >= 0';
       newNumber = true;
       return;
@@ -109,36 +112,38 @@ class CalculatorState {
       result *= i;
     }
 
-    expression = '$display!';
-    display = format(result.toDouble());
+    expression = '$_displayValue!';
+    _displayValue = format(result.toDouble());
     newNumber = true;
   }
 
   void setOperation(ArithmeticOperation operation) {
-    if (display == 'Ошибка') return;
+    if (_hasError) return;
 
     if (first != null && op != null && !newNumber) {
-      final result = calculate(first!, double.parse(display), op!);
+      final result = calculate(first!, double.parse(_displayValue), op!);
 
       if (result == null) {
         showError();
         return;
       }
 
-      display = format(result);
+      _displayValue = format(result);
     }
 
-    first = double.parse(display);
+    first = double.parse(_displayValue);
     op = operation;
-    expression = '$display ${operation.symbol}';
+    expression = '$_displayValue ${operation.symbol}';
     newNumber = true;
   }
 
   void equals() {
+    if (_hasError) return;
+
     final operation = op;
     if (first == null || operation == null) return;
 
-    final second = double.parse(display);
+    final second = double.parse(_displayValue);
     final result = calculate(first!, second, operation);
 
     if (result == null) {
@@ -147,7 +152,7 @@ class CalculatorState {
     }
 
     expression = '${format(first!)} ${operation.symbol} ${format(second)} =';
-    display = format(result);
+    _displayValue = format(result);
     first = null;
     op = null;
     newNumber = true;
@@ -173,7 +178,7 @@ class CalculatorState {
   }
 
   void showError() {
-    display = 'Ошибка';
+    _hasError = true;
     expression = 'Деление на ноль';
     first = null;
     op = null;
@@ -181,24 +186,27 @@ class CalculatorState {
   }
 
   void changeSign() {
-    if (display == '0' || display == 'Ошибка') return;
+    if (_displayValue == '0' || _hasError) return;
 
-    display = display.startsWith('-') ? display.substring(1) : '-$display';
+    _displayValue = _displayValue.startsWith('-')
+        ? _displayValue.substring(1)
+        : '-$_displayValue';
   }
 
   void backspace() {
     if (newNumber) return;
 
-    if (display.length <= 1 ||
-        (display.length == 2 && display.startsWith('-'))) {
-      display = '0';
+    if (_displayValue.length <= 1 ||
+        (_displayValue.length == 2 && _displayValue.startsWith('-'))) {
+      _displayValue = '0';
     } else {
-      display = display.substring(0, display.length - 1);
+      _displayValue = _displayValue.substring(0, _displayValue.length - 1);
     }
   }
 
   void clear() {
-    display = '0';
+    _hasError = false;
+    _displayValue = '0';
     expression = '';
     first = null;
     op = null;

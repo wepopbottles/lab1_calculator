@@ -51,6 +51,54 @@ void main() {
       display: '6',
       expression: '2 × 3 =',
     ),
+    (
+      name: 'shows an error for a fractional factorial',
+      buttons: ['1', '.', '5', '!'],
+      display: 'Ошибка',
+      expression: 'Факториал только для целых чисел >= 0',
+    ),
+    (
+      name: 'shows an error for a negative factorial',
+      buttons: ['3', '+/-', '!'],
+      display: 'Ошибка',
+      expression: 'Факториал только для целых чисел >= 0',
+    ),
+    (
+      name: 'ignores operators and editing keys while showing a division error',
+      buttons: ['7', '÷', '0', '=', '+', '=', 'sin', 'cos', '!', '+/-', '⌫'],
+      display: 'Ошибка',
+      expression: 'Деление на ноль',
+    ),
+    (
+      name: 'starts a new number after division by zero',
+      buttons: ['7', '÷', '0', '=', '4', '+', '2', '='],
+      display: '6',
+      expression: '4 + 2 =',
+    ),
+    (
+      name: 'starts a decimal after an invalid factorial',
+      buttons: ['3', '+/-', '!', '.'],
+      display: '0.',
+      expression: '',
+    ),
+    (
+      name: 'clear resets the display and expression after an error',
+      buttons: ['7', '÷', '0', '=', 'C'],
+      display: '0',
+      expression: '',
+    ),
+    (
+      name: 'shows the division error when chaining operators',
+      buttons: ['7', '÷', '0', '+'],
+      display: 'Ошибка',
+      expression: 'Деление на ноль',
+    ),
+    (
+      name: 'equals keeps a factorial error with an operation pending',
+      buttons: ['2', '+', '3', '+/-', '!', '='],
+      display: 'Ошибка',
+      expression: 'Факториал только для целых чисел >= 0',
+    ),
   ];
 
   for (final scenario in scenarios) {
