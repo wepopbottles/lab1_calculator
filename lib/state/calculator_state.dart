@@ -1,63 +1,113 @@
 import 'dart:math' as math;
 
+enum ArithmeticOperation {
+  add('+'),
+  subtract('−'),
+  multiply('×'),
+  divide('÷');
+
+  const ArithmeticOperation(this.symbol);
+
+  final String symbol;
+}
+
+enum CalculatorKey {
+  zero.number('0'),
+  one.number('1'),
+  two.number('2'),
+  three.number('3'),
+  four.number('4'),
+  five.number('5'),
+  six.number('6'),
+  seven.number('7'),
+  eight.number('8'),
+  nine.number('9'),
+  decimal.number('.'),
+  add.operation(ArithmeticOperation.add),
+  subtract.operation(ArithmeticOperation.subtract),
+  multiply.operation(ArithmeticOperation.multiply),
+  divide.operation(ArithmeticOperation.divide),
+  equals('='),
+  clear('C'),
+  backspace('⌫'),
+  changeSign('+/-'),
+  cosine('cos'),
+  sine('sin'),
+  factorial('!');
+
+  const CalculatorKey(this._label) : _number = null, operation = null;
+  const CalculatorKey.number(this._number) : _label = null, operation = null;
+  const CalculatorKey.operation(this.operation) : _label = null, _number = null;
+
+  final String? _label;
+  final String? _number;
+  final ArithmeticOperation? operation;
+
+  String get label => operation?.symbol ?? _number ?? _label!;
+}
+
 class CalculatorState {
-  String display = '0';
+  String _displayValue = '0';
+  bool _hasError = false;
+
+  String get display => _hasError ? 'Ошибка' : _displayValue;
   String expression = '';
 
   double? first;
-  String? op;
+  ArithmeticOperation? op;
   bool newNumber = false;
 
-  void press(String button) {
-    switch (button) {
-      case 'C':
+  void press(CalculatorKey key) {
+    switch (key) {
+      case CalculatorKey.add:
+      case CalculatorKey.subtract:
+      case CalculatorKey.multiply:
+      case CalculatorKey.divide:
+        setOperation(key.operation!);
+      case CalculatorKey.clear:
         clear();
-        break;
-      case '⌫':
+      case CalculatorKey.backspace:
         backspace();
-        break;
-      case '+/-':
+      case CalculatorKey.changeSign:
         changeSign();
-        break;
-      case '=':
+      case CalculatorKey.equals:
         equals();
-        break;
-      case '+':
-      case '−':
-      case '×':
-      case '÷':
-        setOperation(button);
-        break;
-      case 'cos':
+      case CalculatorKey.cosine:
         cosinus();
-        break;
-      case 'sin':
+      case CalculatorKey.sine:
         sinus();
-        break;
-      case '!':
+      case CalculatorKey.factorial:
         factorial();
-        break;
-      default:
-        addDigit(button);
-        break;
+      case CalculatorKey.zero:
+      case CalculatorKey.one:
+      case CalculatorKey.two:
+      case CalculatorKey.three:
+      case CalculatorKey.four:
+      case CalculatorKey.five:
+      case CalculatorKey.six:
+      case CalculatorKey.seven:
+      case CalculatorKey.eight:
+      case CalculatorKey.nine:
+      case CalculatorKey.decimal:
+        addDigit(key._number!);
     }
   }
 
   void addDigit(String digit) {
-    if (display == 'Ошибка') clear();
+    if (_hasError) clear();
 
     if (newNumber) {
-      display = digit == '.' ? '0.' : digit;
+      _displayValue = digit == '.' ? '0.' : digit;
       newNumber = false;
       return;
     }
 
     if (digit == '.') {
-      if (!display.contains('.')) display += '.';
+      if (!_displayValue.contains('.')) _displayValue += '.';
       return;
     }
 
-    display = display == '0' ? digit : display + digit;
+    _displayValue = _displayValue == '0' ? digit : _displayValue + digit;
   }
 
   void cosinus() => calculateTrig('cos', math.cos);
@@ -65,24 +115,24 @@ class CalculatorState {
   void sinus() => calculateTrig('sin', math.sin);
 
   void calculateTrig(String name, double Function(double) calculate) {
-    if (display == 'Ошибка') return;
+    if (_hasError) return;
 
-    final degrees = double.parse(display);
+    final degrees = double.parse(_displayValue);
     final radians = degrees * math.pi / 180;
     final result = calculate(radians);
 
-    expression = '$name($display°)';
-    display = format(result);
+    expression = '$name($_displayValue°)';
+    _displayValue = format(result);
     newNumber = true;
   }
 
   void factorial() {
-    if (display == 'Ошибка') return;
+    if (_hasError) return;
 
-    final number = double.parse(display);
+    final number = double.parse(_displayValue);
 
     if (number < 0 || number != number.truncateToDouble()) {
-      display = 'Ошибка';
+      _hasError = true;
       expression = 'Факториал только для целых чисел >= 0';
       newNumber = true;
       return;
@@ -93,62 +143,59 @@ class CalculatorState {
       result *= i;
     }
 
-    expression = '$display!';
-    display = format(result.toDouble());
+    expression = '$_displayValue!';
+    _displayValue = format(result.toDouble());
     newNumber = true;
   }
 
-  void setOperation(String operation) {
-    if (display == 'Ошибка') return;
+  void setOperation(ArithmeticOperation operation) {
+    if (_hasError) return;
 
     if (first != null && op != null && !newNumber) {
-      final result = calculate(first!, double.parse(display), op!);
+      final result = calculate(first!, double.parse(_displayValue), op!);
 
       if (result == null) {
         showError();
         return;
       }
 
-      display = format(result);
+      _displayValue = format(result);
     }
 
-    first = double.parse(display);
+    first = double.parse(_displayValue);
     op = operation;
-    expression = '$display $operation';
+    expression = '$_displayValue ${operation.symbol}';
     newNumber = true;
   }
 
   void equals() {
-    if (first == null || op == null) return;
+    if (_hasError) return;
 
-    final second = double.parse(display);
-    final result = calculate(first!, second, op!);
+    final operation = op;
+    if (first == null || operation == null) return;
+
+    final second = double.parse(_displayValue);
+    final result = calculate(first!, second, operation);
 
     if (result == null) {
       showError();
       return;
     }
 
-    expression = '${format(first!)} $op ${format(second)} =';
-    display = format(result);
+    expression = '${format(first!)} ${operation.symbol} ${format(second)} =';
+    _displayValue = format(result);
     first = null;
     op = null;
     newNumber = true;
   }
 
-  double? calculate(double a, double b, String operation) {
-    switch (operation) {
-      case '+':
-        return a + b;
-      case '−':
-        return a - b;
-      case '×':
-        return a * b;
-      case '÷':
-        return b == 0 ? null : a / b;
-      default:
-        return null;
-    }
+  double? calculate(double a, double b, ArithmeticOperation operation) {
+    return switch (operation) {
+      ArithmeticOperation.add => a + b,
+      ArithmeticOperation.subtract => a - b,
+      ArithmeticOperation.multiply => a * b,
+      ArithmeticOperation.divide => b == 0 ? null : a / b,
+    };
   }
 
   String format(double number) {
@@ -162,7 +209,7 @@ class CalculatorState {
   }
 
   void showError() {
-    display = 'Ошибка';
+    _hasError = true;
     expression = 'Деление на ноль';
     first = null;
     op = null;
@@ -170,26 +217,27 @@ class CalculatorState {
   }
 
   void changeSign() {
-    if (display == '0' || display == 'Ошибка') return;
+    if (_displayValue == '0' || _hasError) return;
 
-    display = display.startsWith('-')
-        ? display.substring(1)
-        : '-$display';
+    _displayValue = _displayValue.startsWith('-')
+        ? _displayValue.substring(1)
+        : '-$_displayValue';
   }
 
   void backspace() {
     if (newNumber) return;
 
-    if (display.length <= 1 ||
-        (display.length == 2 && display.startsWith('-'))) {
-      display = '0';
+    if (_displayValue.length <= 1 ||
+        (_displayValue.length == 2 && _displayValue.startsWith('-'))) {
+      _displayValue = '0';
     } else {
-      display = display.substring(0, display.length - 1);
+      _displayValue = _displayValue.substring(0, _displayValue.length - 1);
     }
   }
 
   void clear() {
-    display = '0';
+    _hasError = false;
+    _displayValue = '0';
     expression = '';
     first = null;
     op = null;
