@@ -151,15 +151,13 @@ class CalculatorState {
   void setOperation(ArithmeticOperation operation) {
     if (_hasError) return;
 
-    if (_first != null && _op != null && !_newNumber) {
-      final result = calculate(_first!, double.parse(_displayValue), _op!);
+    final left = _first;
+    final pendingOperation = _op;
+    if (left != null && pendingOperation != null && !_newNumber) {
+      final evaluation = _evaluatePendingOperation(left, pendingOperation);
+      if (evaluation == null) return;
 
-      if (result == null) {
-        showError();
-        return;
-      }
-
-      _displayValue = format(result);
+      _displayValue = format(evaluation.result);
     }
 
     _first = double.parse(_displayValue);
@@ -171,22 +169,32 @@ class CalculatorState {
   void equals() {
     if (_hasError) return;
 
+    final left = _first;
     final operation = _op;
-    if (_first == null || operation == null) return;
+    if (left == null || operation == null) return;
 
-    final second = double.parse(_displayValue);
-    final result = calculate(_first!, second, operation);
+    final evaluation = _evaluatePendingOperation(left, operation);
+    if (evaluation == null) return;
 
-    if (result == null) {
-      showError();
-      return;
-    }
-
-    expression = '${format(_first!)} ${operation.symbol} ${format(second)} =';
-    _displayValue = format(result);
+    expression =
+        '${format(left)} ${operation.symbol} ${format(evaluation.second)} =';
+    _displayValue = format(evaluation.result);
     _first = null;
     _op = null;
     _newNumber = true;
+  }
+
+  ({double second, double result})? _evaluatePendingOperation(
+    double left,
+    ArithmeticOperation operation,
+  ) {
+    final second = double.parse(_displayValue);
+    final result = calculate(left, second, operation);
+    if (result == null) {
+      showError();
+      return null;
+    }
+    return (second: second, result: result);
   }
 
   double? calculate(double a, double b, ArithmeticOperation operation) {
