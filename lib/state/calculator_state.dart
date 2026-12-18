@@ -47,6 +47,8 @@ enum CalculatorKey {
 }
 
 class CalculatorState {
+  static const _resultDecimalPlaces = 10;
+
   String _displayValue = '0';
   bool _hasError = false;
 
@@ -207,7 +209,7 @@ class CalculatorState {
   }
 
   String format(double number) {
-    final rounded = double.parse(number.toStringAsFixed(10));
+    final rounded = double.parse(number.toStringAsFixed(_resultDecimalPlaces));
 
     if (rounded == rounded.truncateToDouble()) {
       return rounded.toInt().toString();
