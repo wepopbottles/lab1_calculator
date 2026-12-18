@@ -11,12 +11,42 @@ enum ArithmeticOperation {
   final String symbol;
 }
 
-class CalculatorState {
-  static final _operationsBySymbol = {
-    for (final operation in ArithmeticOperation.values)
-      operation.symbol: operation,
-  };
+enum CalculatorKey {
+  zero.number('0'),
+  one.number('1'),
+  two.number('2'),
+  three.number('3'),
+  four.number('4'),
+  five.number('5'),
+  six.number('6'),
+  seven.number('7'),
+  eight.number('8'),
+  nine.number('9'),
+  decimal.number('.'),
+  add.operation(ArithmeticOperation.add),
+  subtract.operation(ArithmeticOperation.subtract),
+  multiply.operation(ArithmeticOperation.multiply),
+  divide.operation(ArithmeticOperation.divide),
+  equals('='),
+  clear('C'),
+  backspace('⌫'),
+  changeSign('+/-'),
+  cosine('cos'),
+  sine('sin'),
+  factorial('!');
 
+  const CalculatorKey(this._label) : _number = null, operation = null;
+  const CalculatorKey.number(this._number) : _label = null, operation = null;
+  const CalculatorKey.operation(this.operation) : _label = null, _number = null;
+
+  final String? _label;
+  final String? _number;
+  final ArithmeticOperation? operation;
+
+  String get label => operation?.symbol ?? _number ?? _label!;
+}
+
+class CalculatorState {
   String _displayValue = '0';
   bool _hasError = false;
 
@@ -27,38 +57,39 @@ class CalculatorState {
   ArithmeticOperation? _op;
   bool _newNumber = false;
 
-  void press(String button) {
-    final operation = _operationsBySymbol[button];
-    if (operation != null) {
-      setOperation(operation);
-      return;
-    }
-
-    switch (button) {
-      case 'C':
+  void press(CalculatorKey key) {
+    switch (key) {
+      case CalculatorKey.add:
+      case CalculatorKey.subtract:
+      case CalculatorKey.multiply:
+      case CalculatorKey.divide:
+        setOperation(key.operation!);
+      case CalculatorKey.clear:
         clear();
-        break;
-      case '⌫':
+      case CalculatorKey.backspace:
         backspace();
-        break;
-      case '+/-':
+      case CalculatorKey.changeSign:
         changeSign();
-        break;
-      case '=':
+      case CalculatorKey.equals:
         equals();
-        break;
-      case 'cos':
+      case CalculatorKey.cosine:
         cosinus();
-        break;
-      case 'sin':
+      case CalculatorKey.sine:
         sinus();
-        break;
-      case '!':
+      case CalculatorKey.factorial:
         factorial();
-        break;
-      default:
-        addDigit(button);
-        break;
+      case CalculatorKey.zero:
+      case CalculatorKey.one:
+      case CalculatorKey.two:
+      case CalculatorKey.three:
+      case CalculatorKey.four:
+      case CalculatorKey.five:
+      case CalculatorKey.six:
+      case CalculatorKey.seven:
+      case CalculatorKey.eight:
+      case CalculatorKey.nine:
+      case CalculatorKey.decimal:
+        addDigit(key._number!);
     }
   }
 
