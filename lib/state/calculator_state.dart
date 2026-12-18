@@ -53,9 +53,9 @@ class CalculatorState {
   String get display => _hasError ? 'Ошибка' : _displayValue;
   String expression = '';
 
-  double? first;
-  ArithmeticOperation? op;
-  bool newNumber = false;
+  double? _first;
+  ArithmeticOperation? _op;
+  bool _newNumber = false;
 
   void press(CalculatorKey key) {
     switch (key) {
@@ -96,9 +96,9 @@ class CalculatorState {
   void addDigit(String digit) {
     if (_hasError) clear();
 
-    if (newNumber) {
+    if (_newNumber) {
       _displayValue = digit == '.' ? '0.' : digit;
-      newNumber = false;
+      _newNumber = false;
       return;
     }
 
@@ -123,7 +123,7 @@ class CalculatorState {
 
     expression = '$name($_displayValue°)';
     _displayValue = format(result);
-    newNumber = true;
+    _newNumber = true;
   }
 
   void factorial() {
@@ -134,7 +134,7 @@ class CalculatorState {
     if (number < 0 || number != number.truncateToDouble()) {
       _hasError = true;
       expression = 'Факториал только для целых чисел >= 0';
-      newNumber = true;
+      _newNumber = true;
       return;
     }
 
@@ -145,32 +145,32 @@ class CalculatorState {
 
     expression = '$_displayValue!';
     _displayValue = format(result.toDouble());
-    newNumber = true;
+    _newNumber = true;
   }
 
   void setOperation(ArithmeticOperation operation) {
     if (_hasError) return;
 
-    final left = first;
-    final pendingOperation = op;
-    if (left != null && pendingOperation != null && !newNumber) {
+    final left = _first;
+    final pendingOperation = _op;
+    if (left != null && pendingOperation != null && !_newNumber) {
       final evaluation = _evaluatePendingOperation(left, pendingOperation);
       if (evaluation == null) return;
 
       _displayValue = format(evaluation.result);
     }
 
-    first = double.parse(_displayValue);
-    op = operation;
+    _first = double.parse(_displayValue);
+    _op = operation;
     expression = '$_displayValue ${operation.symbol}';
-    newNumber = true;
+    _newNumber = true;
   }
 
   void equals() {
     if (_hasError) return;
 
-    final left = first;
-    final operation = op;
+    final left = _first;
+    final operation = _op;
     if (left == null || operation == null) return;
 
     final evaluation = _evaluatePendingOperation(left, operation);
@@ -179,9 +179,9 @@ class CalculatorState {
     expression =
         '${format(left)} ${operation.symbol} ${format(evaluation.second)} =';
     _displayValue = format(evaluation.result);
-    first = null;
-    op = null;
-    newNumber = true;
+    _first = null;
+    _op = null;
+    _newNumber = true;
   }
 
   ({double second, double result})? _evaluatePendingOperation(
@@ -219,9 +219,9 @@ class CalculatorState {
   void showError() {
     _hasError = true;
     expression = 'Деление на ноль';
-    first = null;
-    op = null;
-    newNumber = true;
+    _first = null;
+    _op = null;
+    _newNumber = true;
   }
 
   void changeSign() {
@@ -233,7 +233,7 @@ class CalculatorState {
   }
 
   void backspace() {
-    if (newNumber) return;
+    if (_newNumber) return;
 
     if (_displayValue.length <= 1 ||
         (_displayValue.length == 2 && _displayValue.startsWith('-'))) {
@@ -247,8 +247,8 @@ class CalculatorState {
     _hasError = false;
     _displayValue = '0';
     expression = '';
-    first = null;
-    op = null;
-    newNumber = false;
+    _first = null;
+    _op = null;
+    _newNumber = false;
   }
 }
