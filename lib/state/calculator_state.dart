@@ -53,7 +53,9 @@ class CalculatorState {
   bool _hasError = false;
 
   String get display => _hasError ? 'Ошибка' : _displayValue;
-  String expression = '';
+  String _expression = '';
+
+  String get expression => _expression;
 
   double? _first;
   ArithmeticOperation? _op;
@@ -123,7 +125,7 @@ class CalculatorState {
     final radians = degrees * math.pi / 180;
     final result = calculate(radians);
 
-    expression = '$name($_displayValue°)';
+    _expression = '$name($_displayValue°)';
     _displayValue = format(result);
     _newNumber = true;
   }
@@ -135,7 +137,7 @@ class CalculatorState {
 
     if (number < 0 || number != number.truncateToDouble()) {
       _hasError = true;
-      expression = 'Факториал только для целых чисел >= 0';
+      _expression = 'Факториал только для целых чисел >= 0';
       _newNumber = true;
       return;
     }
@@ -145,7 +147,7 @@ class CalculatorState {
       result *= i;
     }
 
-    expression = '$_displayValue!';
+    _expression = '$_displayValue!';
     _displayValue = format(result.toDouble());
     _newNumber = true;
   }
@@ -164,7 +166,7 @@ class CalculatorState {
 
     _first = double.parse(_displayValue);
     _op = operation;
-    expression = '$_displayValue ${operation.symbol}';
+    _expression = '$_displayValue ${operation.symbol}';
     _newNumber = true;
   }
 
@@ -178,7 +180,7 @@ class CalculatorState {
     final evaluation = _evaluatePendingOperation(left, operation);
     if (evaluation == null) return;
 
-    expression =
+    _expression =
         '${format(left)} ${operation.symbol} ${format(evaluation.second)} =';
     _displayValue = format(evaluation.result);
     _first = null;
@@ -220,7 +222,7 @@ class CalculatorState {
 
   void handleDivisionByZero() {
     _hasError = true;
-    expression = 'Деление на ноль';
+    _expression = 'Деление на ноль';
     _first = null;
     _op = null;
     _newNumber = true;
@@ -248,7 +250,7 @@ class CalculatorState {
   void clear() {
     _hasError = false;
     _displayValue = '0';
-    expression = '';
+    _expression = '';
     _first = null;
     _op = null;
     _newNumber = false;
