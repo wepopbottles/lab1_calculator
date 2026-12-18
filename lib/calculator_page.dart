@@ -11,15 +11,43 @@ class CalculatorPage extends StatefulWidget {
 
 class _CalculatorPageState extends State<CalculatorPage> {
   static const buttons = [
-    'C', '!', 'cos', 'sin', '÷',
-    '7', '8', '9', '×',
-    '4', '5', '6', '−',
-    '1', '2', '3', '+',
-    '0', '.', '⌫', '=',
+    CalculatorKey.clear,
+    CalculatorKey.factorial,
+    CalculatorKey.cosine,
+    CalculatorKey.sine,
+    CalculatorKey.divide,
+    CalculatorKey.seven,
+    CalculatorKey.eight,
+    CalculatorKey.nine,
+    CalculatorKey.multiply,
+    CalculatorKey.four,
+    CalculatorKey.five,
+    CalculatorKey.six,
+    CalculatorKey.subtract,
+    CalculatorKey.one,
+    CalculatorKey.two,
+    CalculatorKey.three,
+    CalculatorKey.add,
+    CalculatorKey.zero,
+    CalculatorKey.decimal,
+    CalculatorKey.backspace,
+    CalculatorKey.equals,
   ];
 
-  static const operators = {'÷', '×', '−', '+', '='};
-  static const functionButtons = {'C', '+/-', 'cos', 'sin', '!'};
+  static const operators = {
+    CalculatorKey.divide,
+    CalculatorKey.multiply,
+    CalculatorKey.subtract,
+    CalculatorKey.add,
+    CalculatorKey.equals,
+  };
+  static const functionButtons = {
+    CalculatorKey.clear,
+    CalculatorKey.changeSign,
+    CalculatorKey.cosine,
+    CalculatorKey.sine,
+    CalculatorKey.factorial,
+  };
 
   final calculator = CalculatorState();
 
@@ -77,12 +105,12 @@ class _CalculatorPageState extends State<CalculatorPage> {
                     childAspectRatio: 1.15,
                   ),
                   itemBuilder: (context, i) {
-                    final b = buttons[i];
-                    final isOp = operators.contains(b);
-                    final isFunc = functionButtons.contains(b);
+                    final key = buttons[i];
+                    final isOp = operators.contains(key);
+                    final isFunc = functionButtons.contains(key);
 
                     return ElevatedButton(
-                      onPressed: () => setState(() => calculator.press(b)),
+                      onPressed: () => setState(() => calculator.press(key)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: isOp
                             ? Colors.blue
@@ -95,7 +123,10 @@ class _CalculatorPageState extends State<CalculatorPage> {
                           borderRadius: BorderRadius.circular(18),
                         ),
                       ),
-                      child: Text(b, style: const TextStyle(fontSize: 24)),
+                      child: Text(
+                        key.label,
+                        style: const TextStyle(fontSize: 24),
+                      ),
                     );
                   },
                 ),
