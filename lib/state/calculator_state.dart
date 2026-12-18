@@ -193,7 +193,7 @@ class CalculatorState {
     final second = double.parse(_displayValue);
     final result = calculate(left, second, operation);
     if (result == null) {
-      showError();
+      handleDivisionByZero();
       return null;
     }
     return (second: second, result: result);
@@ -218,7 +218,7 @@ class CalculatorState {
     return rounded.toString();
   }
 
-  void showError() {
+  void handleDivisionByZero() {
     _hasError = true;
     expression = 'Деление на ноль';
     _first = null;
