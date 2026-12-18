@@ -60,81 +60,74 @@ class _CalculatorPageState extends State<CalculatorPage> {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              Expanded(
-                flex: 2,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        calculator.expression,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          color: Colors.grey,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        calculator.display,
-                        style: const TextStyle(
-                          fontSize: 42,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              Expanded(flex: 2, child: _buildDisplay()),
               const SizedBox(height: 16),
-              Expanded(
-                flex: 5,
-                child: GridView.builder(
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: buttons.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    childAspectRatio: 1.15,
-                  ),
-                  itemBuilder: (context, i) {
-                    final key = buttons[i];
-                    final isOp = operators.contains(key);
-                    final isFunc = functionButtons.contains(key);
-
-                    return ElevatedButton(
-                      onPressed: () => setState(() => calculator.press(key)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: isOp
-                            ? Colors.blue
-                            : isFunc
-                            ? Colors.blue.shade100
-                            : Colors.grey.shade200,
-                        foregroundColor: isOp ? Colors.white : Colors.black87,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                      ),
-                      child: Text(
-                        key.label,
-                        style: const TextStyle(fontSize: 24),
-                      ),
-                    );
-                  },
-                ),
-              ),
+              Expanded(flex: 5, child: _buildKeyboard()),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildDisplay() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            calculator.expression,
+            style: const TextStyle(fontSize: 20, color: Colors.grey),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            calculator.display,
+            style: const TextStyle(fontSize: 42, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKeyboard() {
+    return GridView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: buttons.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 4,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 1.15,
+      ),
+      itemBuilder: (context, i) {
+        final key = buttons[i];
+        final isOp = operators.contains(key);
+        final isFunc = functionButtons.contains(key);
+
+        return ElevatedButton(
+          onPressed: () => setState(() => calculator.press(key)),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: isOp
+                ? Colors.blue
+                : isFunc
+                ? Colors.blue.shade100
+                : Colors.grey.shade200,
+            foregroundColor: isOp ? Colors.white : Colors.black87,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+          ),
+          child: Text(key.label, style: const TextStyle(fontSize: 24)),
+        );
+      },
     );
   }
 }
