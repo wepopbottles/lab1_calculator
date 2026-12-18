@@ -226,6 +226,19 @@ void main() {
       display: '120',
       expression: '5!',
     ),
+    (
+      name: 'chaining uses the rounded intermediate result',
+      buttons: [
+        CalculatorKey.one,
+        CalculatorKey.divide,
+        CalculatorKey.three,
+        CalculatorKey.multiply,
+        CalculatorKey.three,
+        CalculatorKey.equals,
+      ],
+      display: '0.9999999999',
+      expression: '0.3333333333 × 3 =',
+    ),
   ];
 
   for (final scenario in scenarios) {
