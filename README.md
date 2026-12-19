@@ -79,7 +79,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма охватывает все классы и перечисления приложения в `lib/` на коммите `dda951e` ветки `final/refactored`. Точка входа и базовые классы Flutter показаны для контекста.
+Диаграмма охватывает все классы и перечисления приложения в `lib/` на коммите `02b3301` ветки `final/refactored`. Точка входа и базовые классы Flutter показаны для контекста.
 
 ```mermaid
 classDiagram
@@ -113,6 +113,7 @@ classDiagram
     }
     class CalculatorState {
         -int _resultDecimalPlaces
+        -int _maxFactorialInput
         -String _displayValue
         -bool _hasError
         -String _expression
@@ -168,9 +169,9 @@ classDiagram
     CalculatorKey --> ArithmeticOperation : связывает арифметическую клавишу с операцией
 ```
 
-Экран собирает дисплей и клавиатуру отдельными методами. Клавиатура передаёт `CalculatorKey`, а состояние хранит ожидающую операцию как `ArithmeticOperation`. Выражение и результат доступны экрану через геттеры. Признак ошибки хранится отдельно, а разбор второго операнда и вычисление выполняет общий метод.
+Экран собирает дисплей и клавиатуру отдельными методами. Клавиатура передаёт `CalculatorKey`, а состояние хранит ожидающую операцию как `ArithmeticOperation`. Выражение и результат доступны экрану через геттеры. Признак ошибки хранится отдельно, а разбор второго операнда и вычисление выполняет общий метод. `factorial()` вычисляет точный результат через `BigInt` для аргументов от 0 до 170.
 
-[Исходники итоговой системы в final/refactored](https://github.com/wepopbottles/lab1_calculator/tree/dda951e20b23db0f9571b4b6067f4841b4f10d5c/lib)
+[Исходники итоговой системы в final/refactored](https://github.com/wepopbottles/lab1_calculator/tree/02b3301b97647078688a7e11a4a94bef7a742b0c/lib)
 
 ## Инструкция по запуску
 
