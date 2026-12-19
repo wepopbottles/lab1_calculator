@@ -221,6 +221,23 @@ void main() {
       expression: 'sin(30°)',
     ),
     (
+      name: 'calculates 21 factorial without integer overflow',
+      buttons: [CalculatorKey.two, CalculatorKey.one, CalculatorKey.factorial],
+      display: '51090942171709440000',
+      expression: '21!',
+    ),
+    (
+      name: 'rejects factorials outside the range of subsequent calculations',
+      buttons: [
+        CalculatorKey.one,
+        CalculatorKey.seven,
+        CalculatorKey.one,
+        CalculatorKey.factorial,
+      ],
+      display: 'Ошибка',
+      expression: 'Факториал поддерживается до 170',
+    ),
+    (
       name: 'calculates a valid factorial',
       buttons: [CalculatorKey.five, CalculatorKey.factorial],
       display: '120',

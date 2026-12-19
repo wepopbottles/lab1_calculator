@@ -48,6 +48,8 @@ enum CalculatorKey {
 
 class CalculatorState {
   static const _resultDecimalPlaces = 10;
+  // 170! is the largest factorial that fits in the double range used by other keys.
+  static const _maxFactorialInput = 170;
 
   String _displayValue = '0';
   bool _hasError = false;
@@ -142,13 +144,21 @@ class CalculatorState {
       return;
     }
 
-    var result = 1;
-    for (var i = 1; i <= number.toInt(); i++) {
-      result *= i;
+    if (number > _maxFactorialInput) {
+      _hasError = true;
+      _expression = 'Факториал поддерживается до $_maxFactorialInput';
+      _newNumber = true;
+      return;
+    }
+
+    final limit = number.toInt();
+    var result = BigInt.one;
+    for (var i = 2; i <= limit; i++) {
+      result *= BigInt.from(i);
     }
 
     _expression = '$_displayValue!';
-    _displayValue = format(result.toDouble());
+    _displayValue = result.toString();
     _newNumber = true;
   }
 
