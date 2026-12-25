@@ -1,15 +1,9 @@
 import 'dart:math' as math;
 
-enum ArithmeticOperation {
-  add('+'),
-  subtract('−'),
-  multiply('×'),
-  divide('÷');
+import '../calculator_computation.dart';
+import '../calculator_format.dart';
 
-  const ArithmeticOperation(this.symbol);
-
-  final String symbol;
-}
+export '../calculator_computation.dart' show ArithmeticOperation;
 
 enum CalculatorKey {
   zero.number('0'),
@@ -47,10 +41,6 @@ enum CalculatorKey {
 }
 
 class CalculatorState {
-  static const _resultDecimalPlaces = 10;
-  // 170! is the largest factorial that fits in the double range used by other keys.
-  static const _maxFactorialInput = 170;
-
   String _displayValue = '0';
   bool _hasError = false;
 
@@ -124,8 +114,7 @@ class CalculatorState {
     if (_hasError) return;
 
     final degrees = double.parse(_displayValue);
-    final radians = degrees * math.pi / 180;
-    final result = calculate(radians);
+    final result = calculateInDegrees(degrees, calculate);
 
     _expression = '$name($_displayValue°)';
     _displayValue = format(result);
@@ -135,30 +124,18 @@ class CalculatorState {
   void factorial() {
     if (_hasError) return;
 
-    final number = double.parse(_displayValue);
-
-    if (number < 0 || number != number.truncateToDouble()) {
+    final (value: value, error: error) = calculateFactorial(
+      double.parse(_displayValue),
+    );
+    if (error != null) {
       _hasError = true;
-      _expression = 'Факториал только для целых чисел >= 0';
+      _expression = error;
       _newNumber = true;
       return;
-    }
-
-    if (number > _maxFactorialInput) {
-      _hasError = true;
-      _expression = 'Факториал поддерживается до $_maxFactorialInput';
-      _newNumber = true;
-      return;
-    }
-
-    final limit = number.toInt();
-    var result = BigInt.one;
-    for (var i = 2; i <= limit; i++) {
-      result *= BigInt.from(i);
     }
 
     _expression = '$_displayValue!';
-    _displayValue = result.toString();
+    _displayValue = value!.toString();
     _newNumber = true;
   }
 
@@ -211,24 +188,10 @@ class CalculatorState {
     return (second: second, result: result);
   }
 
-  double? calculate(double a, double b, ArithmeticOperation operation) {
-    return switch (operation) {
-      ArithmeticOperation.add => a + b,
-      ArithmeticOperation.subtract => a - b,
-      ArithmeticOperation.multiply => a * b,
-      ArithmeticOperation.divide => b == 0 ? null : a / b,
-    };
-  }
+  double? calculate(double a, double b, ArithmeticOperation operation) =>
+      calculateArithmetic(a, b, operation);
 
-  String format(double number) {
-    final rounded = double.parse(number.toStringAsFixed(_resultDecimalPlaces));
-
-    if (rounded == rounded.truncateToDouble()) {
-      return rounded.toInt().toString();
-    }
-
-    return rounded.toString();
-  }
+  String format(double number) => formatResult(number);
 
   void handleDivisionByZero() {
     _hasError = true;
