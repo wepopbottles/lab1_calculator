@@ -79,7 +79,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма охватывает все классы и перечисления приложения в `lib/` на коммите `02b3301` ветки `final/refactored`. Точка входа и базовые классы Flutter показаны для контекста.
+Диаграмма охватывает классы, перечисления и модули приложения в `lib/` на коммите `e99dc3f` ветки `final/refactored`. Точка входа и базовые классы Flutter показаны для контекста.
 
 ```mermaid
 classDiagram
@@ -112,8 +112,6 @@ classDiagram
         -_buildKeyboard()
     }
     class CalculatorState {
-        -int _resultDecimalPlaces
-        -int _maxFactorialInput
         -String _displayValue
         -bool _hasError
         -String _expression
@@ -123,30 +121,24 @@ classDiagram
         +String display
         +String expression
         +press(CalculatorKey key)
-        +addDigit(String digit)
-        +setOperation(ArithmeticOperation operation)
         +equals()
-        -_evaluatePendingOperation(left, operation)
-        +calculate(a, b, ArithmeticOperation operation)
-        +calculateTrig(name, calculate)
-        +cosinus()
-        +sinus()
-        +factorial()
-        +format(number)
-        +handleDivisionByZero()
-        +changeSign()
-        +backspace()
-        +clear()
     }
     class CalculatorKey {
         <<enumeration>>
-        zero, one, two, three, four, five, six, seven, eight, nine
-        decimal, add, subtract, multiply, divide
-        equals, clear, backspace, changeSign, cosine, sine, factorial
         -String? _label
         -String? _number
         +ArithmeticOperation? operation
         +String label
+    }
+    class CalculatorComputation["calculator_computation.dart"] {
+        <<module>>
+        calculateArithmetic()
+        calculateInDegrees()
+        calculateFactorial()
+    }
+    class CalculatorFormat["calculator_format.dart"] {
+        <<module>>
+        formatResult()
     }
     class ArithmeticOperation {
         <<enumeration>>
@@ -167,11 +159,14 @@ classDiagram
     CalculatorState ..> CalculatorKey : обрабатывает нажатия
     CalculatorState --> ArithmeticOperation : хранит ожидающую операцию
     CalculatorKey --> ArithmeticOperation : связывает арифметическую клавишу с операцией
+    CalculatorState ..> CalculatorComputation : делегирует вычисления
+    CalculatorState ..> CalculatorFormat : делегирует форматирование
+    CalculatorComputation ..> ArithmeticOperation
 ```
 
-Экран собирает дисплей и клавиатуру отдельными методами. Клавиатура передаёт `CalculatorKey`, а состояние хранит ожидающую операцию как `ArithmeticOperation`. Выражение и результат доступны экрану через геттеры. Признак ошибки хранится отдельно, а разбор второго операнда и вычисление выполняет общий метод. `factorial()` вычисляет точный результат через `BigInt` для аргументов от 0 до 170.
+Экран собирает дисплей и клавиатуру отдельными методами. Клавиатура передаёт `CalculatorKey`, а состояние хранит ожидающую операцию как `ArithmeticOperation`. Выражение и результат доступны экрану через геттеры. `CalculatorState` управляет вводом и состоянием ошибки. Арифметику, тригонометрию в градусах и факториал он делегирует функциям из `calculator_computation.dart`. Округление и текстовое представление числа задаёт `formatResult()` из `calculator_format.dart`. Факториал от 0 до 170 вычисляется точно через `BigInt`.
 
-[Исходники итоговой системы в final/refactored](https://github.com/wepopbottles/lab1_calculator/tree/02b3301b97647078688a7e11a4a94bef7a742b0c/lib)
+[Исходники итоговой системы в final/refactored](https://github.com/wepopbottles/lab1_calculator/tree/e99dc3fb259f1b23468b8d290927e6bd844df435/lib)
 
 ## Инструкция по запуску
 
